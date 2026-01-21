@@ -6,6 +6,14 @@ export interface AlphabetItem {
   color: string;
 }
 
+export interface SyllableWord {
+  s1: string;
+  s2: string;
+  full: string;
+  icon: string;
+  color: string;
+}
+
 export const ALPHABET_DATA: AlphabetItem[] = [
   { letter: 'A', word: 'ABELHA', icon: '🐝', color: 'bg-red-400' },
   { letter: 'B', word: 'BOLA', icon: '⚽', color: 'bg-blue-400' },
@@ -35,6 +43,19 @@ export const ALPHABET_DATA: AlphabetItem[] = [
   { letter: 'Z', word: 'ZEBRA', icon: '🦓', color: 'bg-neutral-400' },
 ];
 
+export const SYLLABLE_WORDS: SyllableWord[] = [
+  { s1: 'BA', s2: 'LA', full: 'BALA', icon: '🍬', color: 'bg-pink-400' },
+  { s1: 'CA', s2: 'SA', full: 'CASA', icon: '🏠', color: 'bg-orange-400' },
+  { s1: 'PA', s2: 'TO', full: 'PATO', icon: '🦆', color: 'bg-yellow-400' },
+  { s1: 'BO', s2: 'LA', full: 'BOLA', icon: '⚽', color: 'bg-blue-400' },
+  { s1: 'GA', s2: 'TO', full: 'GATO', icon: '🐱', color: 'bg-amber-400' },
+  { s1: 'MA', s2: 'LA', full: 'MALA', icon: '💼', color: 'bg-purple-400' },
+  { s1: 'VA', s2: 'CA', full: 'VACA', icon: '🐄', color: 'bg-emerald-400' },
+  { s1: 'DA', s2: 'DO', full: 'DADO', icon: '🎲', color: 'bg-red-400' },
+  { s1: 'LU', s2: 'A', full: 'LUA', icon: '🌙', color: 'bg-indigo-400' },
+  { s1: 'SU', s2: 'CO', full: 'SUCO', icon: '🍹', color: 'bg-orange-500' },
+];
+
 export const SPELLING_WORDS: AlphabetItem[] = [
   // 3 Letras
   { letter: 'O', word: 'OVO', icon: '🥚', color: 'bg-orange-400' },
@@ -60,7 +81,7 @@ export const SPELLING_WORDS: AlphabetItem[] = [
   { letter: 'L', word: 'LOBO', icon: '🐺', color: 'bg-slate-500' },
   { letter: 'L', word: 'LEÃO', icon: '🦁', color: 'bg-amber-500' },
   { letter: 'M', word: 'MULA', icon: '🐴', color: 'bg-amber-700' },
-  { letter: 'N', word: 'NOVE', icon: '9️⃣', color: 'bg-indigo-400' },
+  { letter: 'N', word: 'NAVIO', icon: '🚢', color: 'bg-sky-400' },
   { letter: 'O', word: 'OURO', icon: '💰', color: 'bg-yellow-500' },
   { letter: 'O', word: 'OLHO', icon: '👁️', color: 'bg-slate-200' },
   { letter: 'P', word: 'PATO', icon: '🦆', color: 'bg-green-600' },

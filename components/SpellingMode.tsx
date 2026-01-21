@@ -1,7 +1,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { ALPHABET_DATA, AlphabetItem, SPELLING_WORDS } from '../constants';
-import { audioManager } from '../utils/audio';
+import { ALPHABET_DATA, AlphabetItem, SPELLING_WORDS } from '../constants.tsx';
+import { audioManager } from '../utils/audio.ts';
 
 export const SpellingMode: React.FC = () => {
   const [current, setCurrent] = useState<AlphabetItem | null>(null);
@@ -11,14 +11,12 @@ export const SpellingMode: React.FC = () => {
   const [status, setStatus] = useState<'idle' | 'won'>('idle');
 
   const nextWord = useCallback(() => {
-    // Usamos a lista específica de palavras para o jogo de soletração
     const item = SPELLING_WORDS[Math.floor(Math.random() * SPELLING_WORDS.length)];
     
     const wordArr = item.word.split('');
     const randomIndex = Math.floor(Math.random() * wordArr.length);
     const correctLetter = wordArr[randomIndex];
     
-    // Create alternatives
     const otherLetters: string[] = [];
     while (otherLetters.length < 3) {
       const l = ALPHABET_DATA[Math.floor(Math.random() * ALPHABET_DATA.length)].letter;
@@ -83,7 +81,7 @@ export const SpellingMode: React.FC = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-4 gap-4 w-full max-w-lg">
+      <div className="grid grid-cols-4 gap-4 w-full max-lg">
         {choices.map((letter) => (
           <button
             key={letter}

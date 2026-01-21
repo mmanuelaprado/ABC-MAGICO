@@ -1,7 +1,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { ALPHABET_DATA, AlphabetItem } from '../constants';
-import { audioManager } from '../utils/audio';
+import { ALPHABET_DATA, AlphabetItem } from '../constants.tsx';
+import { audioManager } from '../utils/audio.ts';
 
 export const QuizMode: React.FC = () => {
   const [current, setCurrent] = useState<AlphabetItem | null>(null);
@@ -13,7 +13,6 @@ export const QuizMode: React.FC = () => {
     const randomIndex = Math.floor(Math.random() * ALPHABET_DATA.length);
     const correctItem = ALPHABET_DATA[randomIndex];
     
-    // Pick 3 more unique random items
     const otherOptions: AlphabetItem[] = [];
     while (otherOptions.length < 3) {
       const opt = ALPHABET_DATA[Math.floor(Math.random() * ALPHABET_DATA.length)];
@@ -51,46 +50,45 @@ export const QuizMode: React.FC = () => {
   if (!current) return null;
 
   return (
-    <div className="w-full h-full flex flex-col items-center justify-center gap-8 animate-in zoom-in duration-500">
-      <div className="flex items-center gap-2 mb-2">
-        <span className="text-3xl">⭐</span>
-        <span className="text-2xl font-bold text-orange-500">{score} pontos</span>
+    <div className="w-full h-full flex flex-col items-center justify-center gap-4 md:gap-8 animate-in zoom-in duration-500 max-w-2xl mx-auto px-2">
+      <div className="flex items-center gap-2 mb-1">
+        <span className="text-2xl md:text-3xl">⭐</span>
+        <span className="text-xl md:text-2xl font-bold text-orange-500">{score} pontos</span>
       </div>
 
-      <div className="relative">
-        <div className="bg-white p-8 rounded-[3rem] shadow-xl border-8 border-yellow-100 flex flex-col items-center min-w-[300px]">
-          <p className="text-2xl font-bold text-blue-500 mb-6">Com qual letra começa?</p>
-          <div className="text-9xl mb-6 animate-pulse select-none">
+      <div className="relative w-full">
+        <div className="bg-white p-6 md:p-8 rounded-3xl md:rounded-[3rem] shadow-xl border-4 md:border-8 border-yellow-100 flex flex-col items-center w-full">
+          <p className="text-xl md:text-2xl font-bold text-blue-500 mb-4 md:mb-6 text-center">Com qual letra começa?</p>
+          <div className="text-8xl md:text-9xl mb-2 animate-pulse select-none">
             {current.icon}
           </div>
-          <h2 className="text-4xl font-bold text-gray-700 tracking-wider invisible">{current.word}</h2>
         </div>
 
         {feedback === 'correct' && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-green-400/90 rounded-[3rem] text-white animate-in zoom-in duration-300 z-10">
-            <span className="text-8xl mb-2">🥳</span>
-            <span className="text-4xl font-bold">PARABÉNS!</span>
-            <span className="text-xl font-medium mt-2">A letra é {current.letter}</span>
+          <div className="absolute inset-0 flex flex-col items-center justify-center bg-green-400/95 rounded-3xl md:rounded-[3rem] text-white animate-in zoom-in duration-300 z-10 p-4 text-center">
+            <span className="text-6xl md:text-8xl mb-2">🥳</span>
+            <span className="text-3xl md:text-4xl font-bold">PARABÉNS!</span>
+            <span className="text-lg md:text-xl font-medium mt-2">A letra é {current.letter}</span>
           </div>
         )}
         
         {feedback === 'wrong' && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-red-400/90 rounded-[3rem] text-white animate-bounce z-10">
-            <span className="text-8xl mb-2">😅</span>
-            <span className="text-3xl font-bold">Tente de novo!</span>
+          <div className="absolute inset-0 flex flex-col items-center justify-center bg-red-400/95 rounded-3xl md:rounded-[3rem] text-white animate-bounce z-10 p-4 text-center">
+            <span className="text-6xl md:text-8xl mb-2">😅</span>
+            <span className="text-2xl md:text-3xl font-bold">Tente de novo!</span>
           </div>
         )}
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 w-full max-w-lg">
+      <div className="grid grid-cols-2 gap-3 md:gap-4 w-full">
         {options.map((opt) => (
           <button
             key={opt.letter}
             disabled={feedback === 'correct'}
             onClick={() => handleChoice(opt)}
             className={`
-              h-20 md:h-24 flex items-center justify-center rounded-[1.5rem] text-4xl font-bold shadow-lg transition-all active:scale-90
-              ${opt.color} text-white hover:scale-110
+              h-16 md:h-24 flex items-center justify-center rounded-2xl md:rounded-[1.5rem] text-3xl md:text-4xl font-bold shadow-lg transition-all active:scale-90
+              ${opt.color} text-white hover:scale-105
             `}
           >
             {opt.letter}
