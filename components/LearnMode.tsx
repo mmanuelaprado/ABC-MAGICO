@@ -9,6 +9,7 @@ export const LearnMode: React.FC = () => {
   const handleSelect = (item: AlphabetItem) => {
     audioManager.playClick();
     setSelected(item);
+    audioManager.speak(`A letra ${item.letter} é de ${item.word.toLowerCase()}`, 0.9);
   };
 
   return (
@@ -35,17 +36,23 @@ export const LearnMode: React.FC = () => {
       <div className="w-full md:w-80 flex-shrink-0 flex items-center justify-center order-1 md:order-2">
         {selected ? (
           <div className="bg-white rounded-3xl md:rounded-[2.5rem] p-4 md:p-8 shadow-xl border-4 border-blue-50 w-full flex flex-row md:flex-col items-center justify-center gap-4 md:gap-6 animate-in zoom-in slide-in-from-top-4 md:slide-in-from-right-4 duration-300">
-            <div className={`w-20 h-20 sm:w-28 sm:h-28 md:w-40 md:h-40 rounded-full ${selected.color} flex items-center justify-center text-4xl sm:text-5xl md:text-7xl text-white font-bold shadow-inner bubble-float flex-shrink-0`}>
+            <button 
+              onClick={() => handleSelect(selected)}
+              className={`w-20 h-20 sm:w-28 sm:h-28 md:w-40 md:h-40 rounded-full ${selected.color} flex items-center justify-center text-4xl sm:text-5xl md:text-7xl text-white font-bold shadow-inner bubble-float flex-shrink-0 cursor-pointer transition-transform active:scale-95`}
+            >
               {selected.letter}
-            </div>
+            </button>
             
             <div className="flex flex-col items-center flex-grow">
-              <div className="text-6xl sm:text-7xl md:text-8xl hover:scale-110 transition-transform cursor-default select-none mb-2">
+              <div 
+                onClick={() => audioManager.speak(selected.word)}
+                className="text-6xl sm:text-7xl md:text-8xl hover:scale-110 transition-transform cursor-pointer select-none mb-2"
+              >
                 {selected.icon}
               </div>
               
               <div className="text-center">
-                <p className="text-[10px] md:text-xs font-semibold text-gray-400 uppercase tracking-widest mb-0.5">Dizemos...</p>
+                <p className="text-[10px] md:text-xs font-semibold text-gray-400 uppercase tracking-widest mb-0.5">Palavra:</p>
                 <h3 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-800 tracking-wider">
                   {selected.word}
                 </h3>

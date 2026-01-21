@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { ALPHABET_DATA, AlphabetItem, SPELLING_WORDS } from '../constants.tsx';
 import { audioManager } from '../utils/audio.ts';
 
@@ -9,13 +9,20 @@ export const SpellingMode: React.FC = () => {
   const [missingIndex, setMissingIndex] = useState(-1);
   const [choices, setChoices] = useState<string[]>([]);
   const [status, setStatus] = useState<'idle' | 'won'>('idle');
+  const lastWordRef = useRef<string | null>(null);
 
   const nextWord = useCallback(() => {
-    const item = SPELLING_WORDS[Math.floor(Math.random() * SPELLING_WORDS.length)];
+    let randomIndex;
+    do {
+      randomIndex = Math.floor(Math.random() * SPELLING_WORDS.length);
+    } while (SPELLING_WORDS[randomIndex].word === lastWordRef.current && SPELLING_WORDS.length > 1);
+
+    const item = SPELLING_WORDS[randomIndex];
+    lastWordRef.current = item.word;
     
     const wordArr = item.word.split('');
-    const randomIndex = Math.floor(Math.random() * wordArr.length);
-    const correctLetter = wordArr[randomIndex];
+    const mIndex = Math.floor(Math.random() * wordArr.length);
+    const correctLetter = wordArr[mIndex];
     
     const otherLetters: string[] = [];
     while (otherLetters.length < 3) {
@@ -29,7 +36,7 @@ export const SpellingMode: React.FC = () => {
 
     setCurrent(item);
     setMaskedWord(wordArr);
-    setMissingIndex(randomIndex);
+    setMissingIndex(mIndex);
     setChoices(shuffled);
     setStatus('idle');
   }, []);

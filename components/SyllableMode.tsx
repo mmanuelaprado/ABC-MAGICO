@@ -16,32 +16,33 @@ export const SyllableMode: React.FC = () => {
   const [syllables, setSyllables] = useState<DraggableSyllable[]>([]);
   const [isDragging, setIsDragging] = useState<number | null>(null);
   const [joined, setJoined] = useState(false);
+  const lastWordRef = useRef<string | null>(null);
   
   const slotRefs = [useRef<HTMLDivElement>(null), useRef<HTMLDivElement>(null)];
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const speak = (text: string, rate: number = 0.8) => {
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = 'pt-BR';
-      utterance.rate = rate;
-      window.speechSynthesis.speak(utterance);
-    }
-  };
-
   const initGame = useCallback(() => {
-    const randomIndex = Math.floor(Math.random() * SYLLABLE_WORDS.length);
+    let randomIndex;
+    do {
+      randomIndex = Math.floor(Math.random() * SYLLABLE_WORDS.length);
+    } while (SYLLABLE_WORDS[randomIndex].full === lastWordRef.current && SYLLABLE_WORDS.length > 1);
+
     const word = SYLLABLE_WORDS[randomIndex];
+    lastWordRef.current = word.full;
+    
     setCurrent(word);
     setJoined(false);
     setIsDragging(null);
     
-    // Inicializa as sílabas em posições aleatórias na parte de baixo
     setSyllables([
       { id: 1, text: word.s1, isPlaced: false, currentPos: { x: 0, y: 0 }, startPos: { x: 0, y: 0 } },
       { id: 2, text: word.s2, isPlaced: false, currentPos: { x: 0, y: 0 }, startPos: { x: 0, y: 0 } }
     ]);
+
+    // Narração inicial curta para incentivar a criança
+    setTimeout(() => {
+      audioManager.speak(`Leve as sílabas para formar ${word.full.toLowerCase()}`, 1.0);
+    }, 500);
   }, []);
 
   useEffect(() => {
@@ -54,9 +55,8 @@ export const SyllableMode: React.FC = () => {
         setJoined(true);
         audioManager.playSuccess();
         if (current) {
-          speak(current.s1, 0.6);
-          setTimeout(() => speak(current.s2, 0.6), 800);
-          setTimeout(() => speak(current.full, 0.7), 1800);
+          // Fala as sílabas pausadamente e depois a palavra cheia
+          audioManager.speak(`${current.s1}, ${current.s2}. ${current.full}!`, 0.85);
         }
       }, 300);
     }
@@ -65,10 +65,11 @@ export const SyllableMode: React.FC = () => {
   const onPointerDown = (id: number) => (e: React.PointerEvent) => {
     if (joined || syllables.find(s => s.id === id)?.isPlaced) return;
     
+    const syllable = syllables.find(s => s.id === id);
+    if (syllable) audioManager.speak(syllable.text, 1.1);
+    
     setIsDragging(id);
     audioManager.playClick();
-    const syllable = syllables.find(s => s.id === id);
-    if (syllable) speak(syllable.text, 0.9);
     
     (e.target as HTMLElement).setPointerCapture(e.pointerId);
   };
@@ -95,7 +96,6 @@ export const SyllableMode: React.FC = () => {
     if (targetSlot) {
       const slotRect = targetSlot.getBoundingClientRect();
       
-      // Verifica colisão entre a sílaba arrastada e o seu quadrado de destino
       const isOver = !(
         syllableRect.right < slotRect.left ||
         syllableRect.left > slotRect.right ||
@@ -104,7 +104,6 @@ export const SyllableMode: React.FC = () => {
       );
 
       if (isOver) {
-        // Encaixou!
         audioManager.playClick();
         const newSyllables = syllables.map(s => 
           s.id === id ? { ...s, isPlaced: true, currentPos: { x: 0, y: 0 } } : s
@@ -112,7 +111,6 @@ export const SyllableMode: React.FC = () => {
         setSyllables(newSyllables);
         checkCompletion(newSyllables);
       } else {
-        // Errou, volta para o início
         setSyllables(prev => prev.map(s => 
           s.id === id ? { ...s, currentPos: { x: 0, y: 0 } } : s
         ));
@@ -125,60 +123,54 @@ export const SyllableMode: React.FC = () => {
   return (
     <div 
       ref={containerRef}
-      className="w-full h-full flex flex-col items-center justify-between py-6 animate-in zoom-in duration-500 relative select-none touch-none overflow-hidden"
+      className="w-full h-full flex flex-col items-center justify-between py-4 animate-in zoom-in duration-500 relative select-none touch-none overflow-hidden"
       onPointerMove={onPointerMove}
     >
-      {/* Título e Instrução */}
       <div className="text-center z-10 px-4">
-        <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-blue-600 mb-2">
+        <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-blue-600 mb-1">
           {joined ? "Parabéns!" : "Leve a sílaba ao lugar certo"}
         </h2>
       </div>
 
-      {/* Área Central: Slots de Encaixe */}
-      <div className="flex-1 w-full flex flex-col items-center justify-center gap-10">
+      <div className="flex-1 w-full flex flex-col items-center justify-center gap-6 md:gap-10">
         {!joined ? (
-          <div className="flex gap-6 md:gap-10">
-            {/* Slot 1 */}
+          <div className="flex gap-4 md:gap-10">
             <div 
               ref={slotRefs[0]}
-              className={`w-32 h-32 sm:w-40 sm:h-40 md:w-48 md:h-48 rounded-[2rem] border-4 border-dashed flex items-center justify-center transition-all duration-300
+              className={`w-28 h-28 sm:w-40 sm:h-40 md:w-48 md:h-48 rounded-[2rem] border-4 border-dashed flex items-center justify-center transition-all duration-300
                 ${syllables[0]?.isPlaced ? 'bg-rose-400 border-transparent shadow-xl' : 'bg-white/50 border-gray-300'}
               `}
             >
               {syllables[0]?.isPlaced && (
-                <span className="text-5xl sm:text-6xl md:text-8xl font-bold text-white animate-in zoom-in">{current.s1}</span>
+                <span className="text-4xl sm:text-6xl md:text-8xl font-bold text-white animate-in zoom-in">{current.s1}</span>
               )}
             </div>
 
-            {/* Slot 2 */}
             <div 
               ref={slotRefs[1]}
-              className={`w-32 h-32 sm:w-40 sm:h-40 md:w-48 md:h-48 rounded-[2rem] border-4 border-dashed flex items-center justify-center transition-all duration-300
+              className={`w-28 h-28 sm:w-40 sm:h-40 md:w-48 md:h-48 rounded-[2rem] border-4 border-dashed flex items-center justify-center transition-all duration-300
                 ${syllables[1]?.isPlaced ? 'bg-orange-400 border-transparent shadow-xl' : 'bg-white/50 border-gray-300'}
               `}
             >
               {syllables[1]?.isPlaced && (
-                <span className="text-5xl sm:text-6xl md:text-8xl font-bold text-white animate-in zoom-in">{current.s2}</span>
+                <span className="text-4xl sm:text-6xl md:text-8xl font-bold text-white animate-in zoom-in">{current.s2}</span>
               )}
             </div>
           </div>
         ) : (
-          /* Visualização da Palavra Completa */
           <div className="flex flex-col items-center animate-in zoom-in duration-500">
-             <div className="text-[12rem] md:text-[16rem] mb-4 animate-bounce">
+             <div className="text-[10rem] md:text-[14rem] mb-2 animate-bounce">
               {current.icon}
             </div>
-            <div className={`p-8 md:p-12 ${current.color} text-white rounded-[4rem] shadow-2xl border-8 md:border-[16px] border-white correct-pop flex gap-2`}>
-              <span className="text-7xl sm:text-9xl md:text-[12rem] font-black tracking-tighter">{current.full}</span>
+            <div className={`p-6 md:p-10 ${current.color} text-white rounded-[3rem] md:rounded-[4rem] shadow-2xl border-4 md:border-[16px] border-white correct-pop flex gap-2`}>
+              <span className="text-6xl sm:text-8xl md:text-[10rem] font-black tracking-tighter">{current.full}</span>
             </div>
           </div>
         )}
       </div>
 
-      {/* Área Inferior: Sílabas para Arrastar */}
       {!joined && (
-        <div className="h-40 md:h-52 w-full flex items-center justify-center gap-10 md:gap-20 bg-blue-100/30 rounded-[3rem] p-4">
+        <div className="h-32 sm:h-40 md:h-52 w-full flex items-center justify-center gap-6 md:gap-20 bg-blue-100/30 rounded-[2rem] md:rounded-[3rem] p-4 mb-2">
           {syllables.map((s) => (
             !s.isPlaced && (
               <div
@@ -186,45 +178,47 @@ export const SyllableMode: React.FC = () => {
                 onPointerDown={onPointerDown(s.id)}
                 onPointerUp={onPointerUp(s.id)}
                 style={{
-                  transform: `translate(${s.currentPos.x}px, ${s.currentPos.y}px) ${isDragging === s.id ? 'scale(1.15) rotate(5deg)' : 'scale(1)'}`,
+                  transform: `translate(${s.currentPos.x}px, ${s.currentPos.y}px)`,
                   zIndex: isDragging === s.id ? 50 : 10,
                   transition: isDragging === s.id ? 'none' : 'transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275)'
                 }}
                 className={`
-                  w-24 h-24 sm:w-32 sm:h-32 md:w-40 md:h-40 flex items-center justify-center rounded-3xl shadow-xl text-4xl sm:text-5xl md:text-7xl font-bold border-4 border-white cursor-grab active:cursor-grabbing
+                  w-20 h-20 sm:w-32 sm:h-32 md:w-40 md:h-40 flex items-center justify-center rounded-2xl md:rounded-3xl shadow-xl text-3xl sm:text-5xl md:text-7xl font-bold border-4 border-white cursor-grab active:cursor-grabbing transition-transform
                   ${s.id === 1 ? 'bg-rose-400 text-white' : 'bg-orange-400 text-white'}
+                  ${isDragging === s.id ? 'scale-110' : 'scale-1'}
                 `}
               >
-                {s.text}
+                <div className={isDragging === s.id ? 'animate-wiggle-pulse' : ''}>
+                  {s.text}
+                </div>
               </div>
             )
           ))}
         </div>
       )}
 
-      {/* Botões de Controle */}
-      <div className="w-full flex justify-center gap-4 mt-4 px-4 h-16">
+      <div className="w-full flex justify-center gap-4 px-4 h-14 md:h-16 relative z-20">
+        <button
+          onClick={() => audioManager.speak(joined ? current.full : "O que será que formamos?")}
+          className="px-6 py-2 bg-white text-blue-500 rounded-xl md:rounded-2xl font-bold shadow-md border-2 border-blue-100 flex items-center gap-2 hover:bg-blue-50 transition-colors"
+        >
+          <span className="text-xl md:text-2xl">🔊</span> OUVIR
+        </button>
         {joined && (
           <button
             onClick={initGame}
-            className="px-10 py-4 bg-green-500 text-white rounded-3xl font-black text-2xl shadow-xl hover:scale-105 active:scale-95 transition-all border-4 border-white flex items-center gap-2"
+            className="px-8 md:px-10 py-3 md:py-4 bg-green-500 text-white rounded-2xl md:rounded-3xl font-black text-xl md:text-2xl shadow-xl hover:scale-105 active:scale-95 transition-all border-4 border-white flex items-center gap-2"
           >
-            NOVO <span className="text-3xl">➡️</span>
-          </button>
-        )}
-        {!joined && (
-           <button
-            onClick={() => speak(`${current.s1} ${current.s2}`, 0.6)}
-            className="px-6 py-2 bg-white text-blue-500 rounded-2xl font-bold shadow-md border-2 border-blue-100 flex items-center gap-2"
-          >
-            <span className="text-2xl">🔊</span> OUVIR
+            PRÓXIMO <span className="text-2xl md:text-3xl">➡️</span>
           </button>
         )}
       </div>
 
-      {/* Personagem Mascotinho */}
-      <div className="absolute bottom-4 left-4 text-7xl md:text-9xl opacity-40 select-none z-0">
-        ⭐✨
+      <div className="absolute top-20 right-4 text-6xl md:text-8xl opacity-10 select-none pointer-events-none -z-10 animate-pulse">
+        ⭐
+      </div>
+      <div className="absolute bottom-10 left-4 text-6xl md:text-8xl opacity-10 select-none pointer-events-none -z-10 animate-pulse delay-700">
+        ✨
       </div>
     </div>
   );

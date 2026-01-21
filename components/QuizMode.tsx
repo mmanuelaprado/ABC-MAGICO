@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { ALPHABET_DATA, AlphabetItem } from '../constants.tsx';
 import { audioManager } from '../utils/audio.ts';
 
@@ -8,10 +8,16 @@ export const QuizMode: React.FC = () => {
   const [options, setOptions] = useState<AlphabetItem[]>([]);
   const [feedback, setFeedback] = useState<'correct' | 'wrong' | null>(null);
   const [score, setScore] = useState(0);
+  const lastIdRef = useRef<string | null>(null);
 
   const nextQuestion = useCallback(() => {
-    const randomIndex = Math.floor(Math.random() * ALPHABET_DATA.length);
+    let randomIndex;
+    do {
+      randomIndex = Math.floor(Math.random() * ALPHABET_DATA.length);
+    } while (ALPHABET_DATA[randomIndex].letter === lastIdRef.current && ALPHABET_DATA.length > 1);
+
     const correctItem = ALPHABET_DATA[randomIndex];
+    lastIdRef.current = correctItem.letter;
     
     const otherOptions: AlphabetItem[] = [];
     while (otherOptions.length < 3) {
@@ -26,6 +32,11 @@ export const QuizMode: React.FC = () => {
     setCurrent(correctItem);
     setOptions(shuffled);
     setFeedback(null);
+    
+    // Pergunta em voz
+    setTimeout(() => {
+      audioManager.speak("Com qual letra começa este desenho?", 1.0);
+    }, 300);
   }, []);
 
   useEffect(() => {
@@ -37,13 +48,15 @@ export const QuizMode: React.FC = () => {
       audioManager.playSuccess();
       setFeedback('correct');
       setScore(s => s + 1);
+      audioManager.speak(`Muito bem! ${current.letter} de ${current.word.toLowerCase()}`, 1.0);
       setTimeout(() => {
         nextQuestion();
-      }, 1500);
+      }, 2000);
     } else {
       audioManager.playError();
       setFeedback('wrong');
-      setTimeout(() => setFeedback(null), 800);
+      audioManager.speak("Poxa, tente de novo!", 1.0);
+      setTimeout(() => setFeedback(null), 1200);
     }
   };
 
@@ -58,8 +71,16 @@ export const QuizMode: React.FC = () => {
 
       <div className="relative w-full">
         <div className="bg-white p-6 md:p-8 rounded-3xl md:rounded-[3rem] shadow-xl border-4 md:border-8 border-yellow-100 flex flex-col items-center w-full">
-          <p className="text-xl md:text-2xl font-bold text-blue-500 mb-4 md:mb-6 text-center">Com qual letra começa?</p>
-          <div className="text-8xl md:text-9xl mb-2 animate-pulse select-none">
+          <button 
+            onClick={() => audioManager.speak("Com qual letra começa este desenho?")}
+            className="text-xl md:text-2xl font-bold text-blue-500 mb-4 md:mb-6 text-center flex items-center gap-2 hover:scale-105 active:scale-95 transition-transform"
+          >
+            Com qual letra começa? <span className="text-sm">🔊</span>
+          </button>
+          <div 
+            onClick={() => audioManager.speak(current.word)}
+            className="text-8xl md:text-9xl mb-2 animate-pulse select-none cursor-pointer"
+          >
             {current.icon}
           </div>
         </div>
